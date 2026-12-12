@@ -1,0 +1,31 @@
+name: Build MYRA AI APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          mkdir source
+          unzip -q myra-ai.zip -d source
+          chmod +x source/gradlew
+
+      - name: Build APK
+        run: |
+          cd source
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MYRA-AI-APK
+          path: source/app/build/outputs/apk/debug/*.apk
